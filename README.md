@@ -52,6 +52,20 @@ npm run preview    # Prévisualise la version construite
 
 Le workflow `.github/workflows/ci.yml` s’exécute sur les pushes et les pull requests ciblant `main`. Il installe les dépendances, vérifie le code et les types, puis construit l’application.
 
+## Déploiement Hostinger
+
+Le workflow manuel `.github/workflows/deploy-hostinger.yml` construit l’application, vérifie la cible distante, sauvegarde la version présente, transfère uniquement le contenu de `dist/`, puis contrôle l’adresse publique.
+
+Il nécessite un environnement GitHub nommé `production` et les secrets suivants :
+
+- `HOSTINGER_HOST`
+- `HOSTINGER_PORT`
+- `HOSTINGER_USER`
+- `HOSTINGER_SSH_KEY`
+- `HOSTINGER_APP_PATH`
+
+La clé doit être une clé SSH dédiée au déploiement. Le chemin cible doit être absolu et confirmé sur Hostinger avant le premier lancement.
+
 ## Prochaines étapes proposées
 
 1. Valider la structure et les libellés de l’interface.
