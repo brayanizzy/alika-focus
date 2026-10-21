@@ -10,7 +10,7 @@ Cette V1 contient uniquement une interface React alimentée par des données de 
 - aucune API ni authentification réelle ;
 - aucun secret ou identifiant ;
 - aucune migration ;
-- aucun workflow de déploiement Hostinger.
+- aucun déploiement Hostinger encore exécuté.
 
 L’interface sépare clairement les projets actifs, suspendus et historiques. Elle place les décisions à valider, projets prioritaires, tâches ouvertes et documents récents au premier plan.
 
@@ -71,7 +71,7 @@ La clé doit être une clé SSH dédiée au déploiement. Le chemin cible doit �
 1. Valider la structure et les libellés de l’interface.
 2. Remplacer les données de démonstration par les données validées du portefeuille.
 3. Concevoir l’authentification et l’API après diagnostic de l’environnement cible.
-4. Préparer le déploiement Hostinger dans une phase séparée, avec validation explicite.
+4. Configurer les secrets GitHub, valider le chemin Hostinger et lancer le premier déploiement manuel.
 
 ## Sécurité
 
