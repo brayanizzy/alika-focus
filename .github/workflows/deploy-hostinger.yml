@@ -94,7 +94,7 @@ jobs:
           SSH_USER: ${{ secrets.HOSTINGER_USER }}
           APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
         run: |
-          rsync -az --delete \
+          rsync -az --delete --exclude='.well-known/' \
             -e "ssh -p $SSH_PORT" \
             dist/ "$SSH_USER@$SSH_HOST:$APP_PATH/"
 
@@ -102,4 +102,5 @@ jobs:
         run: |
           curl --fail --silent --show-error --location \
             --retry 3 --retry-delay 5 --max-time 30 \
-            https://focus.alikakonnect.com/ > /dev/null
+            https://focus.alikakonnect.com/ \
+            | grep -F '<title>ALIKA Focus</title>'
