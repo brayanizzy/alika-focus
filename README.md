@@ -4,7 +4,7 @@ Tableau de bord privé d’ALIKA-KONNECT pour suivre les projets, tâches, déci
 
 ## État de cette version
 
-Cette V1 contient uniquement une interface React alimentée par des données de démonstration locales. Elle ne contient :
+La V1 auditée était une interface React de démonstration. Cette branche prépare une vue en lecture seule fondée sur un instantané documentaire manuel daté du 21 octobre 2026, avec sources, révisions, rapports historiques et états inconnus. Aucun pourcentage de progression n’est calculé. Elle ne contient toujours :
 
 - aucune connexion à une base de données ;
 - aucune API ni authentification réelle ;
@@ -12,7 +12,7 @@ Cette V1 contient uniquement une interface React alimentée par des données de 
 - aucune migration ;
 - aucun déploiement Hostinger encore exécuté.
 
-L’interface sépare clairement les projets actifs, suspendus et historiques. Elle place les décisions à valider, projets prioritaires, tâches ouvertes et documents récents au premier plan.
+Les anciennes classifications et les compteurs métier de démonstration sont retirés de la vue. Les propositions d’audit restent distinctes des tâches et décisions réelles. La date de consultation des sources ne vaut pas contrôle actuel du serveur.
 
 ## Technologies
 
@@ -44,7 +44,8 @@ npm run dev        # Démarre le serveur de développement
 npm run lint       # Vérifie les règles de code
 npm run typecheck  # Vérifie les types TypeScript
 npm run build      # Vérifie les types et génère dist/
-npm run check      # Exécute lint, typecheck et build
+npm test           # Vérifie le collecteur en lecture seule sans réseau
+npm run check      # Exécute lint, tests, typecheck et build
 npm run preview    # Prévisualise la version construite
 ```
 
@@ -76,3 +77,11 @@ La clé doit être une clé SSH dédiée au déploiement. Le chemin cible doit �
 ## Sécurité
 
 Ne jamais ajouter de fichier `.env`, mot de passe, clé d’API ou autre secret au dépôt. Les fichiers d’environnement sont exclus par `.gitignore`.
+
+
+## Audit et intégration des sources
+
+- [Constats du 21 octobre 2026](docs/audit-2026-10-21.md) : indicateurs, preuves GitHub et recherche Drive.
+- [Architecture en lecture seule](docs/architecture-readonly.md) : collecteur serveur préparé, API privée et authentification à construire.
+
+`npm run sources:github` collecte uniquement des métadonnées GitHub dans `.private/` (ignoré par Git, hors bundle). Il nécessite un accès réseau et, pour le dépôt privé, `GITHUB_READ_TOKEN` limité à la lecture. Ce script n’est pas connecté automatiquement au frontend. Aucune donnée privée Drive n’est embarquée. Aucun déploiement ou migration n’est exécuté par cet audit.

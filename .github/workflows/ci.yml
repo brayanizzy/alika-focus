@@ -30,8 +30,12 @@ jobs:
       - name: Vérifier le code
         run: npm run lint
 
+      - name: Tester le collecteur sans réseau
+        run: npm test
+
       - name: Vérifier les types
         run: npm run typecheck
 
       - name: Construire l’application
         run: npm run build
+
