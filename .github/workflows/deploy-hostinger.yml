@@ -1,0 +1,105 @@
+name: Deploy Hostinger
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag ou branche à déployer
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alika-focus-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Construire et déployer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer les dépendances
+        run: npm install --no-audit --no-fund
+
+      - name: Vérifier le code
+        run: npm run lint
+
+      - name: Vérifier les types
+        run: npm run typecheck
+
+      - name: Construire l'application
+        run: npm run build
+
+      - name: Configurer SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_PORT }}
+        run: |
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_HOST"
+          test -n "$SSH_PORT"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Vérifier la cible Hostinger
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          test -n "$SSH_USER"
+          test -n "$APP_PATH"
+          case "$APP_PATH" in
+            /*) ;;
+            *) echo "Le chemin cible doit être absolu." >&2; exit 1 ;;
+          esac
+          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            'set -eu; test -n "$1"; test "$1" != "/"; test -d "$1"; command -v rsync >/dev/null' \
+            sh "$APP_PATH"
+
+      - name: Sauvegarder la version distante
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            'set -eu; stamp=$(date +%Y%m%d-%H%M%S); backup="${1}.backup-${stamp}"; mkdir -p "$backup"; cp -a "$1"/. "$backup"/' \
+            sh "$APP_PATH"
+
+      - name: Transférer la nouvelle version
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -p $SSH_PORT" \
+            dist/ "$SSH_USER@$SSH_HOST:$APP_PATH/"
+
+      - name: Vérifier le site public
+        run: |
+          curl --fail --silent --show-error --location \
+            --retry 3 --retry-delay 5 --max-time 30 \
+            https://focus.alikakonnect.com/ > /dev/null
