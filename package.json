@@ -8,8 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty false",
-    "check": "npm run lint && npm run typecheck && npm run build",
-    "preview": "vite preview"
+    "check": "npm run lint && npm test && npm run typecheck && npm run build",
+    "preview": "vite preview",
+    "test": "node --test scripts/*.test.mjs",
+    "sources:github": "node scripts/github-readonly.mjs"
   },
   "dependencies": {
     "lucide-react": "0.468.0",
